@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXEL PASS GEN 1.0</title>
+    <style>
+        /* 像素風格核心 CSS */
+        :root {
+            --bg: #121212;
+            --panel: #1e1e1e;
+            --primary: #00ff41; /* 螢光綠 */
+            --secondary: #ff0055; /* 霓虹紅 */
+            --text: #ffffff;
+            --border: #444;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            image-rendering: pixelated;
+        }
+
+        .card {
+            background-color: var(--panel);
+            border: 4px solid var(--text);
+            box-shadow: 10px 10px 0px #000;
+            padding: 25px;
+            width: 340px;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 0;
+            background: var(--text);
+            color: var(--bg);
+            padding: 5px;
+            text-transform: uppercase;
+        }
+
+        /* 密碼顯示區域 */
+        .result-box {
+            background: #000;
+            border: 2px solid var(--primary);
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--primary);
+            word-break: break-all;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 控制項風格 */
+        .setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* 按鈕風格 */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            position: relative;
+            transition: 0.1s;
+        }
+
+        .btn-gen {
+            background-color: var(--primary);
+            color: #000;
+            box-shadow: 4px 4px 0px #007a1f;
+        }
+
+        .btn-copy {
+            background-color: var(--secondary);
+            color: #fff;
+            box-shadow: 4px 4px 0px #8a002e;
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .label-text {
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>PW_GENERATOR_V1</h2>
+    
+    <div class="result-box" id="pw-output">********</div>
+
+    <div>
+        <span class="label-text">長度: <span id="len-ui" style="color:var(--primary)">12</span></span>
+        <input type="range" id="len-slider" min="4" max="32" value="12">
+    </div>
+
+    <hr style="border: 1px dashed var(--border); margin: 20px 0;">
+
+    <div class="setting">
+        <label>大寫字母 (ABC)</label>
+        <input type="checkbox" id="inc-upper" checked>
+    </div>
+
+    <div class="setting">
+        <label>數字 (123)</label>
+        <input type="checkbox" id="inc-num" checked>
+    </div>
+
+    <div class="setting">
+        <label>特殊符號 (!@#)</label>
+        <input type="checkbox" id="inc-sym">
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-gen" onclick="generate()">[ 產生隨機密碼 ]</button>
+        <button class="btn btn-copy" onclick="copy()">[ 一鍵複製 ]</button>
+    </div>
+</div>
+
+<script>
+    const slider = document.getElementById('len-slider');
+    const lenUi = document.getElementById('len-ui');
+    const output = document.getElementById('pw-output');
+
+    // 更新長度顯示
+    slider.oninput = function() {
+        lenUi.innerHTML = this.value;
+    }
+
+    function generate() {
+        const length = slider.value;
+        const hasUpper = document.getElementById('inc-upper').checked;
+        const hasNum = document.getElementById('inc-num').checked;
+        const hasSym = document.getElementById('inc-sym').checked;
+
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const num = "0123456789";
+        const sym = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+        let charPool = lower;
+        if (hasUpper) charPool += upper;
+        if (hasNum) charPool += num;
+        if (hasSym) charPool += sym;
+
+        let result = "";
+        for (let i = 0; i < length; i++) {
+            result += charPool.charAt(Math.floor(Math.random() * charPool.length));
+        }
+
+        output.innerText = result;
+        output.style.color = "var(--primary)";
+    }
+
+    function copy() {
+        const text = output.innerText;
+        if (text === "********") return;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            const originalText = text;
+            output.innerText = "COPIED!";
+            output.style.color = "#fff";
+            setTimeout(() => {
+                output.innerText = originalText;
+                output.style.color = "var(--primary)";
+            }, 800);
+        });
+    }
+</script>
+
+</body>
+</html>
